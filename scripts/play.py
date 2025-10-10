@@ -62,13 +62,53 @@ if __name__ == "__main__":
             action = np.argmax(Q_table[state.x, state.y])
             state, reward, done = env.step(action)
             
-            # if i % 2 == 0:
+            # if i % 10 == 0:
             #     env.add_random_obstacles(n=1)
             #     env.add_random_dust(n=1)
             
             env.render_pygame(screen, cell_size=cell_size, draw_grid=True)
             
             actions.append(action)
+            
+            i += 1
+        
+        print("List of actions:", actions)
+        
+        pygame.quit()
+    
+    elif args.algorithm == "qlearning":
+        if not os.path.exists(os.path.join(args.save_path, args.algorithm)):
+            os.makedirs(os.path.join(args.save_path, args.algorithm))
+        
+        checkpoint_dir = os.path.join(args.save_path, args.algorithm)
+        
+        if not os.path.exists(os.path.join(checkpoint_dir, "Q_table.npy")):
+            raise ValueError("No trained model found. Please train the model first.")
+        
+        Q_table = np.load(os.path.join(checkpoint_dir, "Q_table.npy"))
+        
+        cell_size = 32
+        
+        done = False
+        _ = env.reset()
+        init_pygame("GridWorld (Pygame)")
+        screen = pygame.display.set_mode((env.WIDTH * cell_size, env.HEIGHT * cell_size))
+        state = env.start
+        i = 0
+        actions = []
+        while not done:
+            action = np.argmax(Q_table[state.x, state.y])
+            state, reward, done = env.step(action)
+            
+            # if i % 10 == 0:
+            #     env.add_random_obstacles(n=1)
+            #     env.add_random_dust(n=1)
+            
+            env.render_pygame(screen, cell_size=cell_size, draw_grid=True)
+            
+            actions.append(action)
+            
+            i += 1
         
         print("List of actions:", actions)
         

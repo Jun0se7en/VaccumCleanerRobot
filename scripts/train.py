@@ -61,3 +61,28 @@ if __name__ == "__main__":
         plt.tight_layout()
         plt.show()
         plt.savefig(os.path.join(save_dir, "reward_ovt.png"))
+    
+    elif args.algorithm == "qlearning":
+        if not os.path.exists(os.path.join(args.save_path, args.algorithm)):
+            os.makedirs(os.path.join(args.save_path, args.algorithm))
+        
+        save_dir = os.path.join(args.save_path, args.algorithm)
+        
+        agent = QLearning(env, episodes=cfg.episodes, gamma=cfg.gamma, epsilon=cfg.epsilon, lr=cfg.learning_rate, interval=cfg.interval)
+        if args.resume and os.path.exists(os.path.join(save_dir, "Q_table.npy")):
+            agent.Q_table = np.load(os.path.join(save_dir, "Q_table.npy"))
+            print("Resumed training from existing Q-table.")
+        Q_table, reward_arr, reward_ovt = agent.train()
+        np.save(os.path.join(save_dir, "Q_table.npy"), Q_table)
+        np.save(os.path.join(save_dir, "reward_arr.npy"), reward_arr)
+        np.save(os.path.join(save_dir, "reward_ovt.npy"), reward_ovt)
+        
+        plt.figure()
+        plt.plot(np.arange(1, cfg.episodes + 1), np.array(reward_ovt), linewidth=1.5)
+        plt.xlabel("Episode")
+        plt.ylabel("Reward")
+        plt.title("Average reward over episode")
+        plt.grid(True)
+        plt.tight_layout()
+        plt.show()
+        plt.savefig(os.path.join(save_dir, "reward_ovt.png"))
