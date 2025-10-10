@@ -83,7 +83,7 @@ class World:
         # Terminated because reaching bounds
         if not self.in_bounds(candidate):
             self.out_bound = True
-            return self.pos, cost-5, True
+            return self.pos, cost-5, False
         # Check if reached obstacle
         if not self.is_blocked(candidate):
             self.pos = candidate
@@ -104,10 +104,34 @@ class World:
         return self.pos, cost, done
 
     def add_random_obstacles(self, n=1):
-        pass
+        all_invalid = {self.start, self.goal, *self.obstacles, *self.dust}
+        
+        valid_points = [
+            Pos(x, y)
+            for x in range(self.WIDTH)
+            for y in range(self.HEIGHT)
+            if Pos(x, y) not in all_invalid
+        ]
+        
+        for i in range(n):
+            point = random.choice(valid_points)
+            self.obstacles.add(point)
+            valid_points.remove(point)
     
     def add_random_dust(self, n=1):
-        pass
+        all_invalid = {self.start, self.goal, *self.obstacles, *self.dust}
+        
+        valid_points = [
+            Pos(x, y)
+            for x in range(self.WIDTH)
+            for y in range(self.HEIGHT)
+            if Pos(x, y) not in all_invalid
+        ]
+        
+        for i in range(n):
+            point = random.choice(valid_points)
+            self.dust.add(point)
+            valid_points.remove(point)
     
     def render_pygame(self, surface=None, cell_size=32, draw_grid=True):
         """
