@@ -73,8 +73,8 @@ class MonteCarlo:
             reward += 0.2 * (g_curr - g_next)  # rất nhỏ, chỉ hướng dẫn
         
         n = self.env.visit_counts[state]
-        
-        reward += 1 / np.sqrt(n)  # thăm càng nhiều, thưởng càng ít
+        if n != 0:
+            reward += 1 / np.sqrt(n)  # thăm càng nhiều, thưởng càng ít
         
         return reward
         
@@ -177,7 +177,8 @@ class QLearning:
         
         n = self.env.visit_counts[state]
         
-        reward += 1 / np.sqrt(n)  # thăm càng nhiều, thưởng càng ít
+        if n != 0:
+            reward += 1 / np.sqrt(n)  # thăm càng nhiều, thưởng càng ít
         
         return reward
         

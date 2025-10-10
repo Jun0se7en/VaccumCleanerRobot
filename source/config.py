@@ -22,7 +22,7 @@ class Config:
     fps: int = 5
     
     ### Training parameters
-    episodes: int = 150000
+    episodes: int = 50000
     gamma: float = 0.8
     epsilon: float = 0.9  # For epsilon-greedy policy
     interval: int = 2000  # For decreasing epsilon

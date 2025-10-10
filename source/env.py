@@ -79,6 +79,7 @@ class World:
         return False
     
     def step(self, action: int):
+        self.visit_counts[self.pos] += 1
         cost = self.step_cost
         dx, dy = self.ACTIONS[action]
         candidate = Pos(self.pos.x + dx, self.pos.y + dy)
@@ -93,7 +94,6 @@ class World:
         # Check first reach
         if self.pos == self.goal:
             self.first_reach = True
-        self.visit_counts[self.pos] += 1
         # Check terminated
         if self.check_terminated(self.pos):
             return self.pos, self.goal_reward, True
