@@ -51,7 +51,6 @@ class World:
         self.WIDTH = width
         self.HEIGHT = height
         self.first_reach = False
-        self.out_bound = False
         self.reset()
 
     def reset(self):
@@ -80,15 +79,9 @@ class World:
         cost = self.step_cost
         dx, dy = self.ACTIONS[action]
         candidate = Pos(self.pos.x + dx, self.pos.y + dy)
-        # Terminated because reaching bounds
-        if not self.in_bounds(candidate):
-            self.out_bound = True
-            return self.pos, cost-5, False
         # Check if reached obstacle
-        if not self.is_blocked(candidate):
+        if self.in_bounds(candidate) and not self.is_blocked(candidate):
             self.pos = candidate
-        else:
-            cost -= 1
         # Check if reached dust
         if self.is_dust(self.pos):
             self.dust.discard(self.pos)
