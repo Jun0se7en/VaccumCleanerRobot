@@ -36,11 +36,14 @@ if __name__ == "__main__":
     while not done or i < len(actions)-1 or not env.out_bound:
         action = actions[i]
         # print(action)
+        # sur_dust, sur_obs = scan_surroundings(state, 2, env.dust, env.obstacles, bounds=(env.WIDTH, env.HEIGHT), metric="chebyshev")
+        # print("Surrounding dust:", sur_dust
+        #       , " | Surrounding obstacles:", sur_obs)
         state, reward, done = env.step(action)
         
-        if i % 2 == 0:
-            env.add_random_obstacles(n=1)
-            env.add_random_dust(n=1)
+        # if i % 2 == 0:
+        #     env.add_random_obstacles(n=1)
+        #     env.add_random_dust(n=1)
         
         env.render_pygame(screen, cell_size=cell_size, draw_grid=True)
         i += 1

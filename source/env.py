@@ -6,6 +6,7 @@ import numpy as np
 import time
 from tqdm import tqdm
 import pygame
+from collections import defaultdict
 
 @dataclass(frozen=True)
 class Pos:
@@ -51,6 +52,7 @@ class World:
         self.WIDTH = width
         self.HEIGHT = height
         self.first_reach = False
+        self.visit_counts = defaultdict(int)
         self.reset()
 
     def reset(self):
@@ -59,6 +61,7 @@ class World:
         self.steps = 0
         self.first_reach = False
         self.out_bound = False
+        self.visit_counts = defaultdict(int)
         return self.pos
 
     def in_bounds(self, p: Pos) -> bool:
@@ -90,6 +93,7 @@ class World:
         # Check first reach
         if self.pos == self.goal:
             self.first_reach = True
+        self.visit_counts[self.pos] += 1
         # Check terminated
         if self.check_terminated(self.pos):
             return self.pos, self.goal_reward, True
