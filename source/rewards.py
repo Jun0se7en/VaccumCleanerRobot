@@ -26,6 +26,8 @@ def neighborhood(pos: Pos,
             elif metric == "chebyshev":
                 if max(abs(dx), abs(dy)) > radius:
                     continue
+            else:
+                raise ValueError("Invalid metric. Choose 'chebyshev' or 'manhattan'.")
 
             x, y = pos.x + dx, pos.y + dy
             if W is not None:

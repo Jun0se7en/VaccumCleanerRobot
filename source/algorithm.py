@@ -4,6 +4,7 @@ import time
 from tqdm import tqdm
 from .utils import *
 from .rewards import *
+from .config import RewardConfig
 
 class MonteCarlo:
     def __init__(self, env, episodes=5000, gamma=0.9, epsilon=0.99, lr=0.1, interval=100, Q_table=None):
@@ -24,6 +25,8 @@ class MonteCarlo:
 
         self.pbar = tqdm(range(episodes))
         
+        self.rew_cfg = RewardConfig()
+        
     
     def min_manhattan(self, p, S):
         if not S:
@@ -31,50 +34,49 @@ class MonteCarlo:
         return min(abs(p.x - q.x) + abs(p.y - q.y) for q in S)
     
     def compute_rewards(self, state, action):
-        sur_dust, sur_obs = scan_surroundings(state, 2, self.env.dust, self.env.obstacles, bounds=(self.env.WIDTH, self.env.HEIGHT), metric="mahattan")
-        distances_dust = [abs(state.x - d.x) + abs(state.y - d.y) for d in sur_dust]
-        distances_obs = [abs(state.x - o.x) + abs(state.y - o.y) for o in sur_obs]
+        sur_dust, sur_obs = scan_surroundings(state, 2, self.env.dust, self.env.obstacles, bounds=(self.env.WIDTH, self.env.HEIGHT), metric="manhattan")
         
         action = self.env.ACTIONS[action]
         next_pos = Pos(state.x + action[0], state.y + action[1])
-        reward = -0.1
         
-        if not self.env.in_bounds(next_pos) or next_pos in self.env.obstacles:
-            return reward - 10.0
+        reward = self.rew_cfg.base_step
+        
+        if (not self.env.in_bounds(next_pos)) or (next_pos in self.env.obstacles):
+            return reward + self.rew_cfg.collision
         
         d_dust_curr = self.min_manhattan(state, sur_dust)
         d_dust_next = self.min_manhattan(next_pos, sur_dust)
         d_obs_curr  = self.min_manhattan(state, sur_obs)
         d_obs_next  = self.min_manhattan(next_pos, sur_obs)
 
-        # 1) Shaping: tới gần bụi (Δd < 0) → thưởng; xa bụi (Δd > 0) → phạt
+        # 1) Shaping: tới gần bụi (Δd > 0) → thưởng; xa bụi (Δd < 0) → phạt
         if d_dust_curr is not None and d_dust_next is not None:
             delta_dust = d_dust_curr - d_dust_next
-            reward += 0.8 * np.exp(-delta_dust)   # hệ số tùy chỉnh
+            reward += self.rew_cfg.approach_dust * np.tanh(self.rew_cfg.k_dust * delta_dust)   # hệ số tùy chỉnh
 
-        # 2) Shaping: xa obstacle (Δd > 0) → thưởng; gần obstacle (Δd < 0) → phạt
+        # 2) Shaping: xa obstacle (Δd < 0) → thưởng; gần obstacle (Δd > 0) → phạt
         if d_obs_curr is not None and d_obs_next is not None:
             delta_obs = d_obs_next - d_obs_curr
-            reward += 0.5 * np.exp(delta_obs)    # hệ số nhỏ hơn để không lấn át mục tiêu bụi
+            reward += self.rew_cfg.avoid_obs * -np.tanh(self.rew_cfg.k_obs * delta_obs)    # hệ số nhỏ hơn để không lấn át mục tiêu bụi
 
         # 3) Ăn bụi: thưởng lớn + gỡ bụi (tránh farm)
         if next_pos in self.env.dust:
-            reward += 10.0
+            reward += self.rew_cfg.eat_dust
 
         # 4) (Tuỳ chọn) Shaping theo goal — chỉ nên dùng nếu thực sự có mục tiêu goal.
         #    Tránh xung đột với "first_reach về start".
         if self.env.first_reach:
             g_curr = abs(state.x - self.env.start.x) + abs(state.y - self.env.start.y)
             g_next = abs(next_pos.x - self.env.start.x) + abs(next_pos.y - self.env.start.y)
-            reward += 0.2 * (g_curr - g_next)  # rất nhỏ, chỉ hướng dẫn
         else:
             g_curr = abs(state.x - self.env.goal.x) + abs(state.y - self.env.goal.y)
             g_next = abs(next_pos.x - self.env.goal.x) + abs(next_pos.y - self.env.goal.y)
-            reward += 0.2 * (g_curr - g_next)  # rất nhỏ, chỉ hướng dẫn
+        
+        reward += self.rew_cfg.goal_shaping * np.tanh(self.rew_cfg.k_goal * (g_curr - g_next))
         
         n = self.env.visit_counts[state]
         
-        reward += np.exp(-n)
+        reward += self.rew_cfg.explore_bonus * np.clip(np.exp(-n), -1, 1)
         
         return reward
         
@@ -127,6 +129,8 @@ class QLearning:
 
         self.pbar = tqdm(range(episodes))
         
+        self.rew_cfg = RewardConfig()
+        
     
     def min_manhattan(self, p, S):
         if not S:
@@ -134,51 +138,49 @@ class QLearning:
         return min(abs(p.x - q.x) + abs(p.y - q.y) for q in S)
     
     def compute_rewards(self, state, action):
-        sur_dust, sur_obs = scan_surroundings(state, 2, self.env.dust, self.env.obstacles, bounds=(self.env.WIDTH, self.env.HEIGHT), metric="mahattan")
-        distances_dust = [abs(state.x - d.x) + abs(state.y - d.y) for d in sur_dust]
-        distances_obs = [abs(state.x - o.x) + abs(state.y - o.y) for o in sur_obs]
+        sur_dust, sur_obs = scan_surroundings(state, 2, self.env.dust, self.env.obstacles, bounds=(self.env.WIDTH, self.env.HEIGHT), metric="manhattan")
         
         action = self.env.ACTIONS[action]
         next_pos = Pos(state.x + action[0], state.y + action[1])
-        reward = -0.1
         
-        if not self.env.in_bounds(next_pos) or next_pos in self.env.obstacles:
-            return reward - 10.0
+        reward = self.rew_cfg.base_step
+        
+        if (not self.env.in_bounds(next_pos)) or (next_pos in self.env.obstacles):
+            return reward + self.rew_cfg.collision
         
         d_dust_curr = self.min_manhattan(state, sur_dust)
         d_dust_next = self.min_manhattan(next_pos, sur_dust)
         d_obs_curr  = self.min_manhattan(state, sur_obs)
         d_obs_next  = self.min_manhattan(next_pos, sur_obs)
 
-        # 1) Shaping: tới gần bụi (Δd < 0) → thưởng; xa bụi (Δd > 0) → phạt
+        # 1) Shaping: tới gần bụi (Δd > 0) → thưởng; xa bụi (Δd < 0) → phạt
         if d_dust_curr is not None and d_dust_next is not None:
             delta_dust = d_dust_curr - d_dust_next
-            reward += 0.8 * np.exp(-delta_dust)   # hệ số tùy chỉnh
+            reward += self.rew_cfg.approach_dust * np.tanh(self.rew_cfg.k_dust * delta_dust)   # hệ số tùy chỉnh
 
-        # 2) Shaping: xa obstacle (Δd > 0) → thưởng; gần obstacle (Δd < 0) → phạt
+        # 2) Shaping: xa obstacle (Δd < 0) → thưởng; gần obstacle (Δd > 0) → phạt
         if d_obs_curr is not None and d_obs_next is not None:
             delta_obs = d_obs_next - d_obs_curr
-            reward += 0.5 * np.exp(delta_obs)    # hệ số nhỏ hơn để không lấn át mục tiêu bụi
+            reward += self.rew_cfg.avoid_obs * -np.tanh(self.rew_cfg.k_obs * delta_obs)    # hệ số nhỏ hơn để không lấn át mục tiêu bụi
 
         # 3) Ăn bụi: thưởng lớn + gỡ bụi (tránh farm)
         if next_pos in self.env.dust:
-            reward += 10.0
+            reward += self.rew_cfg.eat_dust
 
         # 4) (Tuỳ chọn) Shaping theo goal — chỉ nên dùng nếu thực sự có mục tiêu goal.
         #    Tránh xung đột với "first_reach về start".
         if self.env.first_reach:
             g_curr = abs(state.x - self.env.start.x) + abs(state.y - self.env.start.y)
             g_next = abs(next_pos.x - self.env.start.x) + abs(next_pos.y - self.env.start.y)
-            reward += 0.2 * (g_curr - g_next)  # rất nhỏ, chỉ hướng dẫn
         else:
             g_curr = abs(state.x - self.env.goal.x) + abs(state.y - self.env.goal.y)
             g_next = abs(next_pos.x - self.env.goal.x) + abs(next_pos.y - self.env.goal.y)
-            reward += 0.2 * (g_curr - g_next)  # rất nhỏ, chỉ hướng dẫn
+        
+        reward += self.rew_cfg.goal_shaping * np.tanh(self.rew_cfg.k_goal * (g_curr - g_next))
         
         n = self.env.visit_counts[state]
         
-        reward += np.exp(-n)  # thăm càng nhiều, thưởng càng ít
-            
+        reward += self.rew_cfg.explore_bonus * np.clip(np.exp(-n), -1, 1)
         
         return reward
         
