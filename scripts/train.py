@@ -100,7 +100,7 @@ if __name__ == "__main__":
         np.save(os.path.join(save_dir, "reward_ovt.npy"), reward_ovt)
         
         plt.figure()
-        plt.plot(np.arange(1, cfg.episodes + 1), np.array(reward_ovt), linewidth=1.5)
+        plt.plot(np.arange(1, len(reward_ovt) + 1), np.array(reward_ovt), linewidth=1.5)
         plt.xlabel("Episode")
         plt.ylabel("Reward")
         plt.title("Average reward over episode")

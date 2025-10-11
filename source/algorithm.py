@@ -3,6 +3,7 @@ import numpy as np
 import time
 from tqdm import tqdm
 import os
+import re
 # Import PyTorch
 import torch
 import torch.nn as nn
@@ -238,6 +239,7 @@ class PPO:
         self.actor = PolicyNetwork(self.ppo_cfg.observations, len(env.ACTIONS)).to(self.device)
         self.critic = CriticNetwork(self.ppo_cfg.observations).to(self.device).to(self.device)
         
+        self.env.max_steps = self.ppo_cfg.steps_per_iteration
         
         # Initialize Optimizers
         self.actor_optimizer_ppo: optim.Adam = optim.Adam(self.actor.parameters(), lr=self.ppo_cfg.actor_lr)
@@ -245,7 +247,17 @@ class PPO:
         
         if play:
             if resume and os.path.exists(os.path.join(save_dir, "checkpoints")):
-                ckpt_path = sorted([f for f in os.listdir(os.path.join(save_dir, "checkpoints")) if f.startswith("checkpoint_")])[-1]
+                ckpt_dir = os.path.join(save_dir, "checkpoints")
+                files = [f for f in os.listdir(ckpt_dir) if f.startswith("checkpoint_")]
+
+                if not files:
+                    raise FileNotFoundError(f"No checkpoints in {ckpt_dir}")
+
+                def iter_num(name: str) -> int:
+                    m = re.search(r'checkpoint_(\d+)', name)
+                    return int(m.group(1)) if m else -1
+
+                ckpt_path = max(files, key=iter_num)  # hoặc: sorted(files, key=iter_num)[-1]
                 ckpt = torch.load(os.path.join(save_dir, "checkpoints", ckpt_path), map_location=self.device)
                 self.actor.load_state_dict(ckpt["actor_state_dict"])
                 self.critic.load_state_dict(ckpt["critic_state_dict"])
@@ -254,7 +266,17 @@ class PPO:
                 raise ValueError("No checkpoint found for playing.")
         else:
             if resume and os.path.exists(os.path.join(save_dir, "checkpoints")):
-                ckpt_path = sorted([f for f in os.listdir(os.path.join(save_dir, "checkpoints")) if f.startswith("checkpoint_")])[-1]
+                ckpt_dir = os.path.join(save_dir, "checkpoints")
+                files = [f for f in os.listdir(ckpt_dir) if f.startswith("checkpoint_")]
+
+                if not files:
+                    raise FileNotFoundError(f"No checkpoints in {ckpt_dir}")
+
+                def iter_num(name: str) -> int:
+                    m = re.search(r'checkpoint_(\d+)', name)
+                    return int(m.group(1)) if m else -1
+
+                ckpt_path = max(files, key=iter_num)  # hoặc: sorted(files, key=iter_num)[-1]
                 ckpt = torch.load(os.path.join(save_dir, "checkpoints", ckpt_path), map_location=self.device)
                 self.actor.load_state_dict(ckpt["actor_state_dict"])
                 self.critic.load_state_dict(ckpt["critic_state_dict"])

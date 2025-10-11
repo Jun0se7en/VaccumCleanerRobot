@@ -18,7 +18,7 @@ class Config:
     dust: List[Pos] = field(default_factory=lambda: [Pos(1,1), Pos(2,3), Pos(3,4)])
     step_cost: float = -1.0
     goal_reward: float = 20.0
-    max_steps: int = 50
+    max_steps: int = 100
     fps: int = 5
     
     ### Training parameters
@@ -31,7 +31,7 @@ class Config:
 
 @dataclass
 class RewardConfig:
-    base_step: float = -0.1         # phạt mỗi bước
+    base_step: float = -0.001         # phạt mỗi bước
     collision: float = -0.5        # đâm tường/obstacle
     approach_dust: float = 0.5      # thưởng khi giảm khoảng cách tới bụi
     avoid_obs: float = 0.4          # thưởng khi tăng khoảng cách tới obstacle
@@ -56,8 +56,8 @@ class PPOConfig:
     
     standardize_advantages: bool = True
     normalize_state: bool = True
-    num_iterations: int = 1000
-    steps_per_iteration: int = 4096
+    num_iterations: int = 150
+    steps_per_iteration: int = 1000
     
     
     
