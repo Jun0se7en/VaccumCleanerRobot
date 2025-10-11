@@ -54,15 +54,20 @@ The robot first needs to head to the goal position and try to collect all the du
 ```
 
 ## **2. Quick Start**
-### **2.1. Install Dependencies**
+### **2.1. Clone Repository**
+```code
+git clone https://github.com/Jun0se7en/VaccumCleanerRobot.git
+cd VaccumCleanerRobot
+```
+### **2.2. Install Dependencies**
 ```code
 pip install -r requirements.txt
 ```
-### **2.2. Train Policy**
+### **2.3. Train Policy**
 ```code
 python ./scripts/train.py --algorithm PPO --save_dir ./models
 ```
-### **2.3. Play Policy**
+### **2.4. Play Policy**
 ```code
 python ./scripts/play.py --algorithm PPO
 ```
