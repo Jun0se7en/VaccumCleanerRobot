@@ -19,6 +19,8 @@ class Config:
     step_cost: float = -1.0
     goal_reward: float = 20.0
     max_steps: int = 100
+    max_obstacles: int = 8
+    max_dust: int = 8
     fps: int = 5
     
     ### Training parameters
@@ -31,17 +33,17 @@ class Config:
 
 @dataclass
 class RewardConfig:
-    base_step: float = -0.001         # phạt mỗi bước
-    collision: float = -0.5        # đâm tường/obstacle
-    approach_dust: float = 0.5      # thưởng khi giảm khoảng cách tới bụi
-    avoid_obs: float = 0.4          # thưởng khi tăng khoảng cách tới obstacle
-    eat_dust: float = 2.0          # hút được bụi
+    base_step: float = -0.05         # phạt mỗi bước
+    collision: float = -1.5        # đâm tường/obstacle
+    approach_dust: float = 1.2      # thưởng khi giảm khoảng cách tới bụi
+    avoid_obs: float = 0.6          # thưởng khi tăng khoảng cách tới obstacle
+    eat_dust: float = 6.0          # hút được bụi
     goal_shaping: float = 0.02       # shaping rất nhỏ tới goal/start
-    explore_bonus: float = 0.2      # bonus khám phá (pseudocount)
+    explore_bonus: float = 0.4      # bonus khám phá (pseudocount)
     # các hệ số chuẩn hoá cho shaping
     k_dust: float = 1.0             # độ nhạy khi tới gần bụi
     k_obs: float = 1.0              # độ nhạy khi xa obstacle
-    k_goal: float = 1.0             # độ nhạy goal shaping
+    k_goal: float = 0.5             # độ nhạy goal shaping
 
 @dataclass
 class PPOConfig:
@@ -56,8 +58,10 @@ class PPOConfig:
     
     standardize_advantages: bool = True
     normalize_state: bool = True
-    num_iterations: int = 150
+    num_iterations: int = 1000
     steps_per_iteration: int = 1000
+    
+    curriculum: bool = True
     
     save_freq: int = 10  # how often to save model
     
@@ -74,6 +78,8 @@ class DQNConfig:
     num_iterations: int = 500
     
     save_freq: int = 100  # how often to save model
+    
+    curriculum: bool = True
     
     normalize_state: bool = True
     

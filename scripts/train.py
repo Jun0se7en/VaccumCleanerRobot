@@ -31,7 +31,7 @@ if __name__ == "__main__":
     
     env = World(width = cfg.width, height = cfg.height, start = cfg.start, goal = cfg.goal, 
                 obstacles = cfg.obstacles, dust = cfg.dust, step_cost = cfg.step_cost, 
-                goal_reward = cfg.goal_reward, max_steps = cfg.max_steps, fps = cfg.fps)
+                goal_reward = cfg.goal_reward, max_steps = cfg.max_steps, fps = cfg.fps, max_obstacles=cfg.max_obstacles, max_dust=cfg.max_dust)
     
     if not os.path.exists(args.save_path):
         os.makedirs(args.save_path)

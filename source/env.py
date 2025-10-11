@@ -33,6 +33,8 @@ class World:
                  step_cost=-1.0,
                  goal_reward=20,
                  max_steps=50,
+                 max_obstacles=8,
+                 max_dust=8,
                  fps=5,
                  width = 5,
                  height = 3):
@@ -47,6 +49,8 @@ class World:
         self.obstacles = set(obstacles)
         self.step_cost = step_cost
         self.goal_reward = goal_reward
+        self.max_dust = max_dust
+        self.max_obstacles = max_obstacles
         self.max_steps = max_steps
         self.fps = fps
         self.WIDTH = width
@@ -101,34 +105,38 @@ class World:
         return self.pos, cost, done
 
     def add_random_obstacles(self, n=1):
-        all_invalid = {self.start, self.goal, *self.obstacles, *self.dust}
         
-        valid_points = [
-            Pos(x, y)
-            for x in range(self.WIDTH)
-            for y in range(self.HEIGHT)
-            if Pos(x, y) not in all_invalid
-        ]
-        
-        for i in range(n):
-            point = random.choice(valid_points)
-            self.obstacles.add(point)
-            valid_points.remove(point)
+        if len(self.obstacles) < self.max_obstacles:
+            all_invalid = {self.start, self.goal, *self.obstacles, *self.dust}
+            
+            valid_points = [
+                Pos(x, y)
+                for x in range(self.WIDTH)
+                for y in range(self.HEIGHT)
+                if Pos(x, y) not in all_invalid
+            ]
+            
+            for i in range(n):
+                point = random.choice(valid_points)
+                self.obstacles.add(point)
+                valid_points.remove(point)
     
     def add_random_dust(self, n=1):
-        all_invalid = {self.start, self.goal, *self.obstacles, *self.dust}
         
-        valid_points = [
-            Pos(x, y)
-            for x in range(self.WIDTH)
-            for y in range(self.HEIGHT)
-            if Pos(x, y) not in all_invalid
-        ]
-        
-        for i in range(n):
-            point = random.choice(valid_points)
-            self.dust.add(point)
-            valid_points.remove(point)
+        if len(self.dust) < self.max_dust:
+            all_invalid = {self.start, self.goal, *self.obstacles, *self.dust}
+            
+            valid_points = [
+                Pos(x, y)
+                for x in range(self.WIDTH)
+                for y in range(self.HEIGHT)
+                if Pos(x, y) not in all_invalid
+            ]
+            
+            for i in range(n):
+                point = random.choice(valid_points)
+                self.dust.add(point)
+                valid_points.remove(point)
     
     def render_pygame(self, surface=None, cell_size=32, draw_grid=True):
         """

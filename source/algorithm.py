@@ -567,6 +567,11 @@ class PPO:
                 done = False
                 
                 while not done:
+                    
+                    if (self.ppo_cfg.curriculum) and (steps_collected % (self.ppo_cfg.steps_per_iteration//self.env.max_dust) == 0) and (steps_collected > 0):
+                        self.env.add_random_obstacles(1)
+                        self.env.add_random_dust(1)
+                    
                     with torch.no_grad():
                         # state_tensor = self.state_to_tensor(state)  # (1,2)
                         state_tensor = self.compute_observations(state)  # (1, state_dim)
@@ -980,6 +985,9 @@ class DQN:
             current_losses = []
             steps = 0
             while not done:
+                if (self.dqn_cfg.curriculum) and (steps % (self.env.max_steps//self.env.max_dust) == 0) and (steps > 0):
+                    self.env.add_random_obstacles(1)
+                    self.env.add_random_dust(1)
                 state_tensor = self.compute_observations(state)  # (1, state_dim)
                 action_tensor = self.select_action_custom(
                     state_tensor, self.policy_net, self.epsilon, len(self.env.ACTIONS)
