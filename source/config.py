@@ -59,5 +59,21 @@ class PPOConfig:
     num_iterations: int = 150
     steps_per_iteration: int = 1000
     
+    save_freq: int = 10  # how often to save model
     
+@dataclass
+class DQNConfig:
+    observations: int = 5  # state dimension
+    
+    replay_memory_size: int = 10000
+    
+    lr: float = 5e-4
+    batch_size: int = 128
+    update_freq: int = 20  # how often to update target network
+    
+    num_iterations: int = 500
+    
+    save_freq: int = 100  # how often to save model
+    
+    normalize_state: bool = True
     

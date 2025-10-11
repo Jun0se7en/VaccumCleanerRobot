@@ -108,3 +108,26 @@ if __name__ == "__main__":
         plt.tight_layout()
         plt.show()
         plt.savefig(os.path.join(save_dir, "reward_ovt.png"))
+    
+    elif args.algorithm == "DQN":
+        if not os.path.exists(os.path.join(args.save_path, args.algorithm)):
+            os.makedirs(os.path.join(args.save_path, args.algorithm))
+        
+        save_dir = os.path.join(args.save_path, args.algorithm)
+        
+        agent = DQN(env, episodes=cfg.episodes, gamma=cfg.gamma, epsilon=cfg.epsilon, lr=cfg.learning_rate, interval=cfg.interval, save_dir=save_dir, resume=args.resume)
+        
+        q_net, reward_arr, reward_ovt = agent.train()
+        
+        np.save(os.path.join(save_dir, "reward_arr.npy"), reward_arr)
+        np.save(os.path.join(save_dir, "reward_ovt.npy"), reward_ovt)
+        
+        plt.figure()
+        plt.plot(np.arange(1, len(reward_ovt) + 1), np.array(reward_ovt), linewidth=1.5)
+        plt.xlabel("Episode")
+        plt.ylabel("Reward")
+        plt.title("Average reward over episode")
+        plt.grid(True)
+        plt.tight_layout()
+        plt.show()
+        plt.savefig(os.path.join(save_dir, "reward_ovt.png"))

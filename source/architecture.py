@@ -54,3 +54,42 @@ class CriticNetwork(nn.Module):
         x = F.tanh(self.layer2(x))
         state_value = self.layer3(x)
         return state_value
+
+# Define the Q-Network architecture
+class DQNNet(nn.Module):
+    """ Simple MLP Q-Network """
+    def __init__(self, n_observations: int, n_actions: int):
+        """
+        Initialize the DQN.
+
+        Parameters:
+        - n_observations (int): Dimension of the state space.
+        - n_actions (int): Number of possible actions.
+        """
+        super(DQNNet, self).__init__()
+        # Define network layers
+        # Simple MLP: Input -> Hidden1 -> ReLU -> Hidden2 -> ReLU -> Output
+        self.layer1 = nn.Linear(n_observations, 256) # Input layer
+        self.layer2 = nn.Linear(256, 128)           # Hidden layer
+        self.layer3 = nn.Linear(128, n_actions)      # Output layer (Q-values for each action)
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        """
+        Forward pass through the network.
+
+        Parameters:
+        - x (torch.Tensor): Input tensor representing the state(s).
+
+        Returns:
+        - torch.Tensor: Output tensor representing Q-values for each action.
+        """
+        # Ensure input is float tensor
+        if not isinstance(x, torch.Tensor):
+             x = torch.tensor(x, dtype=torch.float32, device=device)
+        elif x.dtype != torch.float32:
+             x = x.to(dtype=torch.float32)
+
+        # Apply layers with ReLU activation
+        x = F.tanh(self.layer1(x))
+        x = F.tanh(self.layer2(x))
+        return self.layer3(x) # Output layer has no activation (raw Q-values)
