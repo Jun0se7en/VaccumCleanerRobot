@@ -1,8 +1,8 @@
-# **Tìm kiếm thông tin thị giác - CS2224.CH190**
+# **Chuyên đề nghiên cứu và ứng dụng về Công nghệ tri thức - CS2307.CH190**
 ## **Giới thiệu môn học**
-### **Tên môn học:** Tìm kiếm thông tin thị giác
+### **Tên môn học:** Chuyên đề nghiên cứu và ứng dụng về Công nghệ tri thức
 ### **Niên khoá:** 2025-2026
-### **Giảng viên hướng dẫn:** TS. Ngô Đức Thành - <a href="thanhnd@uit.edu.vn">thanhnd@uit.edu.vn</a>
+### **Giảng viên hướng dẫn:** TS. Huỳnh Thị Thanh Thương - <a href="thuonghtt@uit.edu.vn">thuonghtt@uit.edu.vn</a>
 ## **Thành viên nhóm**
 <table>
   <tr>
