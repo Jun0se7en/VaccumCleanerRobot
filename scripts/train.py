@@ -17,7 +17,7 @@ from source import Config
 
 def parse_args():
     parser = argparse.ArgumentParser(description="Train Options")
-    parser.add_argument("--algorithm", type=str, required=True, help="Choose algorithm: monte-carlo, qlearning, DQN, ActorCritic")
+    parser.add_argument("--algorithm", type=str, required=True, help="Choose algorithm: monte-carlo, qlearning, DQN, ActorCritic, PPO")
     parser.add_argument("--resume", action="store_true", help="Resume Training")
     parser.add_argument("--save_path", type=str, default="./models", help="Path to save models")
     return parser.parse_args()
@@ -26,8 +26,8 @@ if __name__ == "__main__":
     args = parse_args()
     cfg = Config()
     
-    if args.algorithm not in ["montecarlo", "qlearning", "DQN", "ActorCritic"]:
-        raise ValueError("Invalid algorithm. Choose from: montecarlo, qlearning, DQN, ActorCritic")
+    if args.algorithm not in ["montecarlo", "qlearning", "DQN", "ActorCritic", "PPO"]:
+        raise ValueError("Invalid algorithm. Choose from: montecarlo, qlearning, DQN, ActorCritic, PPO")
     
     env = World(width = cfg.width, height = cfg.height, start = cfg.start, goal = cfg.goal, 
                 obstacles = cfg.obstacles, dust = cfg.dust, step_cost = cfg.step_cost, 
@@ -75,6 +75,28 @@ if __name__ == "__main__":
         Q_table, reward_arr, reward_ovt = agent.train()
         np.save(os.path.join(save_dir, "Q_table.npy"), Q_table)
         np.save(os.path.join(save_dir, "reward_arr.npy"), reward_arr)
+        np.save(os.path.join(save_dir, "reward_ovt.npy"), reward_ovt)
+        
+        plt.figure()
+        plt.plot(np.arange(1, cfg.episodes + 1), np.array(reward_ovt), linewidth=1.5)
+        plt.xlabel("Episode")
+        plt.ylabel("Reward")
+        plt.title("Average reward over episode")
+        plt.grid(True)
+        plt.tight_layout()
+        plt.show()
+        plt.savefig(os.path.join(save_dir, "reward_ovt.png"))
+    
+    elif args.algorithm == "PPO":
+        if not os.path.exists(os.path.join(args.save_path, args.algorithm)):
+            os.makedirs(os.path.join(args.save_path, args.algorithm))
+        
+        save_dir = os.path.join(args.save_path, args.algorithm)
+        
+        agent = PPO(env, episodes=cfg.episodes, gamma=cfg.gamma, epsilon=cfg.epsilon, lr=cfg.learning_rate, interval=cfg.interval, save_dir=save_dir, resume=args.resume)
+        
+        actor, critic, reward_ovt = agent.train()
+        
         np.save(os.path.join(save_dir, "reward_ovt.npy"), reward_ovt)
         
         plt.figure()

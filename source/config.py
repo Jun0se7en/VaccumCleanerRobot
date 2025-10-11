@@ -32,14 +32,32 @@ class Config:
 @dataclass
 class RewardConfig:
     base_step: float = -0.1         # phạt mỗi bước
-    collision: float = -1.0        # đâm tường/obstacle
-    approach_dust: float = 1.0      # thưởng khi giảm khoảng cách tới bụi
-    avoid_obs: float = 0.8          # thưởng khi tăng khoảng cách tới obstacle
+    collision: float = -0.5        # đâm tường/obstacle
+    approach_dust: float = 0.5      # thưởng khi giảm khoảng cách tới bụi
+    avoid_obs: float = 0.4          # thưởng khi tăng khoảng cách tới obstacle
     eat_dust: float = 2.0          # hút được bụi
-    goal_shaping: float = 0.2       # shaping rất nhỏ tới goal/start
-    explore_bonus: float = 1.0      # bonus khám phá (pseudocount)
+    goal_shaping: float = 0.02       # shaping rất nhỏ tới goal/start
+    explore_bonus: float = 0.2      # bonus khám phá (pseudocount)
     # các hệ số chuẩn hoá cho shaping
     k_dust: float = 1.0             # độ nhạy khi tới gần bụi
     k_obs: float = 1.0              # độ nhạy khi xa obstacle
     k_goal: float = 1.0             # độ nhạy goal shaping
-    gamma: float = 1.0              # nếu áp dụng potential-based shaping (tạm để 1.0)
+
+@dataclass
+class PPOConfig:
+    observations: int = 5  # state dimension
+    GAE_lambda: float = 0.95
+    clip_epsilon: float = 0.2
+    actor_lr: float = 3e-4
+    critic_lr: float = 1e-3
+    epochs: int = 10
+    value_loss_coef: float = 0.5
+    entropy_coef: float = 0.01
+    
+    standardize_advantages: bool = True
+    normalize_state: bool = True
+    num_iterations: int = 1000
+    steps_per_iteration: int = 4096
+    
+    
+    
