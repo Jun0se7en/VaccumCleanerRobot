@@ -59,6 +59,14 @@ if __name__ == "__main__":
         i = 0
         actions = []
         while not done:
+            for event in pygame.event.get():
+                if event.type == pygame.QUIT:
+                    done = True
+                elif event.type == pygame.KEYDOWN:
+                    if event.key == pygame.K_o:        # phím O -> thêm obstacle ngẫu nhiên
+                        env.add_random_obstacles(n=1)
+                    elif event.key == pygame.K_d:      # phím D -> thêm bụi ngẫu nhiên
+                        env.add_random_dust(n=1)
             action = np.argmax(Q_table[state.x, state.y])
             state, reward, done = env.step(action)
             
@@ -97,6 +105,15 @@ if __name__ == "__main__":
         i = 0
         actions = []
         while not done:
+            for event in pygame.event.get():
+                if event.type == pygame.QUIT:
+                    done = True
+                elif event.type == pygame.KEYDOWN:
+                    if event.key == pygame.K_o:        # phím O -> thêm obstacle ngẫu nhiên
+                        env.add_random_obstacles(n=1)
+                    elif event.key == pygame.K_d:      # phím D -> thêm bụi ngẫu nhiên
+                        env.add_random_dust(n=1)
+                        
             action = np.argmax(Q_table[state.x, state.y])
             state, reward, done = env.step(action)
             
@@ -132,6 +149,14 @@ if __name__ == "__main__":
         i = 0
         actions = []
         while not done:
+            for event in pygame.event.get():
+                if event.type == pygame.QUIT:
+                    done = True
+                elif event.type == pygame.KEYDOWN:
+                    if event.key == pygame.K_o:        # phím O -> thêm obstacle ngẫu nhiên
+                        env.add_random_obstacles(n=1)
+                    elif event.key == pygame.K_d:      # phím D -> thêm bụi ngẫu nhiên
+                        env.add_random_dust(n=1)
             action = agent.play(state)
             state, reward, done = env.step(action)
             
