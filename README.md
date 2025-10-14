@@ -63,6 +63,10 @@ cd VaccumCleanerRobot
 ```code
 pip install -r requirements.txt
 ```
+### **2.3. Run Demo Env**
+```code
+python ./scripts/demo.py
+```
 ### **2.3. Train Policy**
 ```code
 python ./scripts/train.py --algorithm PPO --save_dir ./models
